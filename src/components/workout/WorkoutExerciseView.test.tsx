@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { saveExercisePreferences } from '@/db/preferences';
 import { exercises } from '@/db/schema';
@@ -9,6 +9,7 @@ import { listSets } from '@/db/sets';
 import { createTestDatabase } from '@/testing/database';
 import { addTestLibrary } from '@/testing/exercises';
 import { renderWithDatabase } from '@/testing/render';
+import { swipe } from '@/testing/swipe';
 import WorkoutExerciseView from './WorkoutExerciseView';
 
 const navigation = vi.hoisted(() => {
@@ -89,17 +90,15 @@ describe('exercise info and preferences', () => {
     );
   });
 
-  test('swipe left to About and right back to Log (decision 044)', async () => {
+  test('swipe left to About and right back to Log (decision 052)', async () => {
     const { db, curlId } = await setup();
     navigation.params = new URLSearchParams({ id: curlId });
     await renderWithDatabase(<WorkoutExerciseView />, { db });
     const tab = await screen.findByRole('tab', { name: 'Log' });
 
-    fireEvent.touchStart(tab, { touches: [{ clientX: 300, clientY: 100 }] });
-    fireEvent.touchEnd(tab, { changedTouches: [{ clientX: 100, clientY: 100 }] });
+    swipe(tab, 300, 100);
     expect(screen.getByRole('tab', { name: 'About' })).toHaveAttribute('aria-selected', 'true');
-    fireEvent.touchStart(tab, { touches: [{ clientX: 100, clientY: 100 }] });
-    fireEvent.touchEnd(tab, { changedTouches: [{ clientX: 300, clientY: 100 }] });
+    swipe(tab, 100, 300);
     expect(screen.getByRole('tab', { name: 'Log' })).toHaveAttribute('aria-selected', 'true');
   });
 

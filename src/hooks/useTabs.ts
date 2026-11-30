@@ -1,22 +1,28 @@
 'use client';
 
 import { useState } from 'react';
-import { slideClass, tabAfter, tabDirection } from '@/lib/swipe';
+import { tabAfter, tabDirection } from '@/lib/swipe';
 import { useSwipe } from './useSwipe';
 
-// The chosen tab of a page with tabs. A tap on a tab or a sideways swipe (decision 044) changes it,
-// and the new panel slides in from the side of the tab it comes from (decision 045).
-// Spread `swipe` on the page and give each panel `slide` as a class.
+// The chosen tab of a page with tabs. A tap on a tab or a sideways swipe changes it (decision 052): the panel
+// follows the finger, and a new panel comes in from the side of the tab it belongs to.
+// Spread `swipe` on the page and give the panel `ref={panel}`.
 export function useTabs<T extends string>(tabs: { value: T }[], initial: T) {
-  const [state, setState] = useState<{ tab: T; direction: -1 | 1 | null }>({ tab: initial, direction: null });
-  const values = tabs.map((tab) => tab.value);
-  const changeTab = (next: T) => {
-    const direction = tabDirection(values, state.tab, next);
-    if (direction) setState({ tab: next, direction });
-  };
-  const swipe = useSwipe((direction) => {
-    const next = tabAfter(values, state.tab, direction);
-    if (next) changeTab(next);
+  const [tab, setTab] = useState<T>(initial);
+  const values = tabs.map((item) => item.value);
+  const { handlers, panel, enter } = useSwipe({
+    onSwipe: (direction) => {
+      const next = tabAfter(values, tab, direction);
+      if (next) setTab(next);
+    },
+    canSwipe: (direction) => tabAfter(values, tab, direction) !== null,
+    panelKey: tab,
   });
-  return { tab: state.tab, changeTab, swipe, slide: slideClass(state.direction) };
+  const changeTab = (next: T) => {
+    const direction = tabDirection(values, tab, next);
+    if (!direction) return;
+    enter(direction);
+    setTab(next);
+  };
+  return { tab, changeTab, swipe: handlers, panel };
 }

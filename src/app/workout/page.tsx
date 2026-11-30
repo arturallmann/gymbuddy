@@ -28,7 +28,7 @@ export default function WorkoutPage() {
       <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <BackLink href="/" label="Back" />
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-semibold">Workout</h1>
+          <h1 className="text-2xl font-bold">Workout</h1>
           {workout && (
             <p className="text-sm text-muted">
               <ElapsedTime since={workout.startedAt} />
@@ -40,7 +40,7 @@ export default function WorkoutPage() {
       {workout ? (
         <>
           <WorkoutExercises workoutId={workout.id} />
-          <div className="fixed inset-x-0 bottom-0 border-t border-line bg-page pb-[env(safe-area-inset-bottom,0px)]">
+          <div className="material fixed inset-x-0 bottom-0 pb-[env(safe-area-inset-bottom,0px)]">
             <div className="mx-auto flex max-w-xl items-center gap-4 px-6 py-3">
               <button
                 type="button"

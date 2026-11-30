@@ -58,7 +58,7 @@ export default function WorkoutExerciseView() {
   const back = workoutExerciseBack(backParam);
   const phasesOn = features.phases;
   const [loaded, setLoaded] = useState<Loaded | undefined>(undefined);
-  const { tab, changeTab, swipe, slide } = useTabs<Tab>(TABS, 'log');
+  const { tab, changeTab, swipe, panel } = useTabs<Tab>(TABS, 'log');
   const { preferences, units, save } = useExercisePreferences(loaded?.item.exerciseId ?? null);
 
   useEffect(() => {
@@ -126,7 +126,7 @@ export default function WorkoutExerciseView() {
     <main {...swipe} className="mx-auto flex min-h-screen overflow-x-clip max-w-xl flex-col gap-6 p-6">
       <header className="flex items-center gap-4">
         <BackLink href={back.href} label={back.label} />
-        <h1 className="min-w-0 break-words text-2xl font-semibold">{item?.name ?? 'Exercise'}</h1>
+        <h1 className="min-w-0 break-words text-2xl font-bold">{item?.name ?? 'Exercise'}</h1>
       </header>
       {!item ? (
         <p className="text-muted">This exercise is not in the workout.</p>
@@ -134,7 +134,7 @@ export default function WorkoutExerciseView() {
         <>
           <Tabs label="Exercise" tabs={TABS} value={tab} onChange={changeTab} />
           {tab === 'log' ? (
-            <div key={tab} {...tabPanelProps('log')} className={`flex flex-col gap-4 ${slide}`}>
+            <div key={tab} {...tabPanelProps('log')} ref={panel} className="flex flex-col gap-4">
               {preferences?.notes && (
                 <p className="break-words text-sm">
                   <span className="text-muted">Note: </span>
@@ -153,7 +153,7 @@ export default function WorkoutExerciseView() {
               )}
             </div>
           ) : (
-            <div key={tab} {...tabPanelProps('about')} className={`flex flex-col gap-4 ${slide}`}>
+            <div key={tab} {...tabPanelProps('about')} ref={panel} className="flex flex-col gap-4">
               {detail && (
                 <section aria-label="About the exercise" className="flex flex-col gap-2">
                   {features.exerciseImages && image && (

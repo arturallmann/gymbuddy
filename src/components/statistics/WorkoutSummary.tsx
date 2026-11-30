@@ -21,7 +21,7 @@ export default function WorkoutSummary({ volume, sets, exercises, records }: Pro
         {tiles.map((tile) => (
           <div key={tile.label} className="flex flex-col rounded-lg border bg-surface p-3">
             <dt className="text-sm text-muted">{tile.label}</dt>
-            <dd className="text-2xl font-medium tabular-nums">{tile.value}</dd>
+            <dd className="text-2xl font-semibold tabular-nums">{tile.value}</dd>
           </div>
         ))}
       </dl>

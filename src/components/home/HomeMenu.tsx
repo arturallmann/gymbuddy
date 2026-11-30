@@ -50,7 +50,7 @@ export default function HomeMenu() {
         <nav
           id="home-menu"
           aria-label="Exercises and routines"
-          className="absolute right-0 top-full z-20 mt-1 flex w-56 flex-col rounded-lg border bg-surface py-1 shadow-lg"
+          className="material-raised pop-from-trigger absolute right-0 top-full z-20 mt-1 flex w-56 flex-col rounded-xl border border-line py-1"
         >
           {links.map((link) => (
             <Link key={link.href} href={link.href} className="px-4 py-3 text-left">

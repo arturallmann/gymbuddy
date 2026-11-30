@@ -35,6 +35,19 @@ const config: Config = {
           5: color('heat-5'),
         },
       },
+      // The phone's own font (decision 052): Roboto on Android, San Francisco on iPhone. Each size has its own
+      // tracking and leading: large text tighter, small text a little looser.
+      fontFamily: {
+        sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+      },
+      fontSize: {
+        xs: ['0.75rem', { lineHeight: '1rem', letterSpacing: '0.01em' }],
+        sm: ['0.875rem', { lineHeight: '1.25rem', letterSpacing: '0.005em' }],
+        lg: ['1.125rem', { lineHeight: '1.5rem', letterSpacing: '-0.005em' }],
+        xl: ['1.25rem', { lineHeight: '1.6rem', letterSpacing: '-0.01em' }],
+        '2xl': ['1.5rem', { lineHeight: '1.85rem', letterSpacing: '-0.02em' }],
+        '5xl': ['3rem', { lineHeight: '1.05', letterSpacing: '-0.03em' }],
+      },
       // A plain `border` uses the strong border color, so cards and buttons stay visible.
       borderColor: {
         DEFAULT: color('line-strong'),

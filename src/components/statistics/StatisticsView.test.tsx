@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { addBodyweight, listBodyweights } from '@/db/bodyweights';
 import { getLocalSettings } from '@/db/settings';
@@ -8,6 +8,7 @@ import { endWorkout, startWorkout } from '@/db/workouts';
 import { createTestDatabase } from '@/testing/database';
 import { addTestLibrary } from '@/testing/exercises';
 import { renderWithDatabase } from '@/testing/render';
+import { swipe } from '@/testing/swipe';
 import StatisticsView from './StatisticsView';
 
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
@@ -122,12 +123,11 @@ describe('StatisticsView', () => {
     await vi.waitFor(async () => expect((await listBodyweights(db, userId)).map((b) => b.weightGrams)).toEqual([81000]));
   });
 
-  test('change tabs with a sideways swipe (decision 044)', async () => {
+  test('change tabs with a sideways swipe (decision 052)', async () => {
     await setup();
     const heading = await screen.findByRole('heading', { name: 'Statistics' });
 
-    fireEvent.touchStart(heading, { touches: [{ clientX: 300, clientY: 100 }] });
-    fireEvent.touchEnd(heading, { changedTouches: [{ clientX: 100, clientY: 100 }] });
+    swipe(heading, 300, 100);
 
     expect(screen.getByRole('tab', { name: 'Exercises' })).toHaveAttribute('aria-selected', 'true');
   });

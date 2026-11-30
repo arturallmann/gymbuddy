@@ -13,7 +13,7 @@ export default function SettingsPage() {
     <main className="mx-auto flex min-h-screen max-w-xl flex-col gap-8 p-6">
       <header className="flex items-center gap-4">
         <BackLink href="/" label="Back" />
-        <h1 className="text-2xl font-semibold">Settings</h1>
+        <h1 className="text-2xl font-bold">Settings</h1>
       </header>
       <section className="flex flex-col gap-4">
         <h2 className="text-lg font-medium">Units</h2>

@@ -48,7 +48,7 @@ export default function SetupPage() {
         <p className="text-sm text-muted">
           Step {step === 'units' ? 1 : step === 'preset' ? 2 : 3} of 3
         </p>
-        <h1 className="text-2xl font-semibold">
+        <h1 className="text-2xl font-bold">
           {step === 'units' ? 'Units' : step === 'preset' ? 'Preset' : 'Fine-tune features'}
         </h1>
         <p className="text-muted">You can change all of this later in Settings.</p>

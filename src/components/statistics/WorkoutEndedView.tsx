@@ -33,7 +33,7 @@ export default function WorkoutEndedView() {
             <span aria-hidden className="grid h-12 w-12 place-items-center rounded-full bg-success text-surface">
               <CheckIcon className="h-7 w-7" />
             </span>
-            <h1 className="text-2xl font-semibold">Workout ended</h1>
+            <h1 className="text-2xl font-bold">Workout ended</h1>
             <p className="text-sm text-muted">
               {day(workout.startedAt)} · {formatTime(workout.startedAt)}
               {workout.endedAt &&

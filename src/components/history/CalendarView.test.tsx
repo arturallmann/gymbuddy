@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { exercises } from '@/db/schema';
 import { getLocalSettings } from '@/db/settings';
@@ -8,6 +8,7 @@ import { endWorkout, startWorkout } from '@/db/workouts';
 import { backStack } from '@/lib/backStack';
 import { createTestDatabase } from '@/testing/database';
 import { renderWithDatabase } from '@/testing/render';
+import { swipe } from '@/testing/swipe';
 import CalendarView from './CalendarView';
 
 const navigation = vi.hoisted(() => {
@@ -112,19 +113,18 @@ describe('month view', () => {
     await user.click(screen.getByRole('button', { name: 'Next month' }));
     expect(screen.getByText('December 2026')).toBeInTheDocument();
     expect(navigation.replace).toHaveBeenLastCalledWith('/calendar?view=month&date=2026-12-01');
-    // The next month slides in from the right, the one before from the left (decision 045).
-    expect(screen.getByRole('grid').parentElement).toHaveClass('slide-from-right');
+    // The next month comes in from the right, the one before from the left (decision 052).
+    expect(screen.getByRole('grid').parentElement!.style.transform).toMatch(/^translate3d\(\d/);
 
     await user.click(screen.getByRole('button', { name: 'Today' }));
     expect(screen.getByText('November 2026')).toBeInTheDocument();
-    expect(screen.getByRole('grid').parentElement).toHaveClass('slide-from-left');
+    expect(screen.getByRole('grid').parentElement!.style.transform).toMatch(/^translate3d\(-\d/);
 
     const area = screen.getByRole('grid').parentElement!;
-    fireEvent.touchStart(area, { touches: [{ clientX: 300, clientY: 100 }] });
-    fireEvent.touchEnd(area, { changedTouches: [{ clientX: 100, clientY: 110 }] });
+    swipe(area, 300, 100, { y: 100, toY: 110 });
     expect(screen.getByText('December 2026')).toBeInTheDocument();
-    fireEvent.touchStart(area, { touches: [{ clientX: 100, clientY: 100 }] });
-    fireEvent.touchEnd(area, { changedTouches: [{ clientX: 130, clientY: 300 }] });
+    // A move mostly down scrolls the page and leaves the month.
+    swipe(screen.getByRole('grid').parentElement!, 100, 130, { y: 100, toY: 300 });
     expect(screen.getByText('December 2026')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Previous month' }));
