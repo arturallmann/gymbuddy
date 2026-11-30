@@ -33,7 +33,7 @@ export default function NumberStepper({ label, value, onChange, onStep, inputMod
           inputMode={inputMode}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="h-12 min-w-0 flex-1 rounded-lg border px-3 text-center text-xl font-medium tabular-nums"
+          className="h-12 min-w-0 flex-1 rounded-lg border px-3 text-center text-xl font-semibold tabular-nums"
         />
         <button type="button" aria-label={moreLabel} onClick={() => onStep(1)} className={button}>
           <PlusIcon className="h-5 w-5" />

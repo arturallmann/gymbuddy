@@ -481,6 +481,31 @@ rows are written, in one transaction. Without a match, "Save superset" asks for 
 The same exercises in another order count as a different superset. Asking "update or save new" each time was not
 chosen: the button already says what it does.
 
+## 052 — Fluid motion after Apple's design approach: swipes that follow the finger, springs, the phone's font
+Date: 2026-11-30
+A trial of the `apple-design` skill (Apple's WWDC design talks, translated for the web). Where the app disagreed
+with the skill, the skill won. This replaces decision 045 and the "change at once, without a sliding animation" part
+of decision 044.
+- Swipes between tabs, months and weeks follow the finger 1:1 once it has moved 10 px sideways (`useSwipe()`).
+  Past the first or last tab the panel follows less and less (rubber-banding) instead of not moving.
+- On release the panel is thrown to where the finger was going (Apple's projection, `project()` in
+  `src/lib/spring.ts`) and snaps to the nearest panel: a slow drag past half the width and a quick flick both change
+  it. The next panel takes over at the finger's speed on a critically damped spring (no bounce, response 0.35 s).
+  A settling panel can be caught again mid-flight. The springs are a small pure module, not a library such as
+  Motion: no new dependency.
+- A tap on a tab or arrow brings the new panel in from its side on the same spring, fading in. The tab underline
+  is one bar that slides to the chosen tab. With reduced motion the finger still moves the panel, but nothing
+  slides in after.
+- Buttons and links sink a little (scale 0.97) the moment a finger lands, not after the tap. `touch-action:
+  manipulation` removes the double-tap zoom delay.
+- The bottom bar of the workout page and the home page menu are translucent materials (blurred, the content
+  shows through) instead of solid strips with a line; they turn solid when the phone asks for less transparency.
+  The menu grows out of its icon.
+- Logging a set gives a light haptic tick once it is saved (`tickSetLogged()`), the one commit worth feeling.
+- Type uses the phone's own font (Roboto on Android) instead of Inter, with tracking per size (large text tighter,
+  small text a little looser) and bold page titles, because the skill builds hierarchy from weight, size and
+  leading together.
+
 ## Open questions
 - Pricing (draft): free app plus a cheap yearly plan, no monthly plan. Recommendation so far:
   about 4.99€ per year plus a lifetime option; logging, history and CSV export always free.

@@ -42,7 +42,7 @@ export default function ExerciseDetailView() {
   const id = params.get('id');
   const back = exerciseDetailBack(params.get('back'));
   const [detail, setDetail] = useState<ExerciseDetail | null | undefined>(undefined);
-  const { tab, changeTab, swipe, slide } = useTabs<Tab>(TABS, 'progress');
+  const { tab, changeTab, swipe, panel } = useTabs<Tab>(TABS, 'progress');
   const { preferences, units, save } = useExercisePreferences(detail?.exercise.id ?? null);
 
   useEffect(() => {
@@ -77,7 +77,7 @@ export default function ExerciseDetailView() {
       ) : (
         <>
           <div>
-            <h1 className="break-words text-2xl font-semibold">{exercise.name}</h1>
+            <h1 className="break-words text-2xl font-bold">{exercise.name}</h1>
             <p className="text-muted">
               {exercise.source === 'custom' && 'Custom exercise · '}
               {CATEGORY_LABELS[exercise.category]}
@@ -86,12 +86,12 @@ export default function ExerciseDetailView() {
           </div>
           <Tabs label="Exercise" tabs={TABS} value={tab} onChange={changeTab} />
           {tab === 'progress' && (
-            <div key={tab} {...tabPanelProps('progress')} className={`flex flex-col gap-4 ${slide}`}>
+            <div key={tab} {...tabPanelProps('progress')} ref={panel} className="flex flex-col gap-4">
               {preferences !== undefined && <ExerciseProgress exercise={exercise} units={units} />}
             </div>
           )}
           {tab === 'about' && (
-            <div key={tab} {...tabPanelProps('about')} className={`flex flex-col gap-4 ${slide}`}>
+            <div key={tab} {...tabPanelProps('about')} ref={panel} className="flex flex-col gap-4">
               {features.exerciseImages && exercise.source === 'custom' && (
                 <ExercisePhotos exerciseId={exercise.id} name={exercise.name} images={detail.images} onChange={reload} />
               )}
@@ -153,7 +153,7 @@ export default function ExerciseDetailView() {
             </div>
           )}
           {tab === 'notes' && preferences !== undefined && (
-            <section key={tab} {...tabPanelProps('notes')} className={`flex flex-col gap-2 ${slide}`}>
+            <section key={tab} {...tabPanelProps('notes')} ref={panel} className="flex flex-col gap-2">
               <h2 className="text-sm font-medium text-muted">Notes and units</h2>
               <ExercisePreferencesForm preferences={preferences} settingsUnits={getUnits(settings)} onSave={save} />
             </section>

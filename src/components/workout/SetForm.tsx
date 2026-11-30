@@ -15,6 +15,7 @@ import {
 } from '@/lib/sets';
 import { DISTANCE_INPUT_UNITS, type DistanceInputUnit, type Units } from '@/lib/units';
 import NumberStepper from '@/components/ui/NumberStepper';
+import { tickSetLogged } from '@/native/alert';
 
 type Props = {
   exercise: SetFormExercise;
@@ -79,6 +80,7 @@ export default function SetForm({
         setSaving(true);
         try {
           await onLog(parsed.values);
+          void tickSetLogged();
         } finally {
           setSaving(false);
         }

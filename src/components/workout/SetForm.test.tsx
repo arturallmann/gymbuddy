@@ -6,6 +6,9 @@ import { setFormValues, type SetFormExercise } from '@/lib/sets';
 import type { Units } from '@/lib/units';
 import SetForm from './SetForm';
 
+const haptics = vi.hoisted(() => ({ tickSetLogged: vi.fn().mockResolvedValue(undefined) }));
+vi.mock('@/native/alert', () => haptics);
+
 const kg: Units = { weightUnit: 'kg', distanceUnit: 'metric' };
 const curl: SetFormExercise = { loadType: 'external', tracksReps: true, tracksDuration: false, tracksDistance: false };
 const plank: SetFormExercise = { loadType: 'bodyweight', tracksReps: false, tracksDuration: true, tracksDistance: false };
@@ -84,6 +87,22 @@ describe('SetForm', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('Reps must be a whole number.');
     expect(onLog).not.toHaveBeenCalled();
+    expect(haptics.tickSetLogged).not.toHaveBeenCalled();
+  });
+
+  test('tick once the set is logged, not before (decision 052)', async () => {
+    let finish = () => {};
+    const onLog = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)));
+    const { user } = renderForm(curl, off, kg, onLog);
+    haptics.tickSetLogged.mockClear();
+
+    await user.type(screen.getByRole('textbox', { name: 'Reps' }), '8');
+    await user.click(screen.getByRole('button', { name: 'Log set' }));
+    expect(onLog).toHaveBeenCalled();
+    expect(haptics.tickSetLogged).not.toHaveBeenCalled();
+
+    finish();
+    await vi.waitFor(() => expect(haptics.tickSetLogged).toHaveBeenCalledTimes(1));
   });
 });
 

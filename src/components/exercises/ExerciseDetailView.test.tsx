@@ -8,6 +8,7 @@ import { EMPTY_CUSTOM_EXERCISE } from '@/lib/exercises';
 import { createTestDatabase } from '@/testing/database';
 import { addTestLibrary } from '@/testing/exercises';
 import { renderWithDatabase } from '@/testing/render';
+import { swipe } from '@/testing/swipe';
 import ExerciseDetailView from './ExerciseDetailView';
 
 const navigation = vi.hoisted(() => ({ params: new URLSearchParams(), push: vi.fn() }));
@@ -31,36 +32,86 @@ async function setup(name: 'curl' | 'press', exerciseImages = true) {
 const openTab = async (user: { click: (element: Element) => Promise<void> }, name: string) =>
   user.click(await screen.findByRole('tab', { name }));
 
-const swipe = (element: Element, fromX: number, toX: number) => {
-  fireEvent.touchStart(element, { touches: [{ clientX: fromX, clientY: 300 }] });
-  fireEvent.touchEnd(element, { changedTouches: [{ clientX: toX, clientY: 310 }] });
+// The sideways offset of the tab panel now, in px (0 when it sits in place).
+const panelOffset = () => {
+  const match = /translate3d\((-?[\d.]+)px/.exec(screen.getByRole('tabpanel').style.transform);
+  return match ? Number(match[1]) : 0;
 };
+// Waits until the new panel has come to rest, as a finger would before the next swipe.
+const settled = () => vi.waitFor(() => expect(panelOffset()).toBe(0), { timeout: 3000 });
 
 describe('ExerciseDetailView', () => {
-  test('change tabs with a sideways swipe, stopping at the last tab (decision 044)', async () => {
+  test('change tabs with a sideways swipe, stopping at the last tab (decision 052)', async () => {
     await setup('curl');
     const heading = await screen.findByRole('heading', { name: 'Barbell Curl' });
 
     swipe(heading, 300, 100);
     expect(screen.getByRole('tab', { name: 'About' })).toHaveAttribute('aria-selected', 'true');
+    await settled();
     swipe(heading, 300, 100);
+    await settled();
     swipe(heading, 300, 100);
     expect(screen.getByRole('tab', { name: 'Notes' })).toHaveAttribute('aria-selected', 'true');
+    await settled();
     swipe(heading, 100, 300);
     expect(screen.getByRole('tab', { name: 'About' })).toHaveAttribute('aria-selected', 'true');
   });
 
-  test('slide the new tab in from the side it comes from (decision 045)', async () => {
+  test('bring the new tab in from the side it comes from (decision 052)', async () => {
     const { user } = await setup('curl');
     const heading = await screen.findByRole('heading', { name: 'Barbell Curl' });
-    expect(screen.getByRole('tabpanel')).not.toHaveClass('slide-from-right');
+    expect(panelOffset()).toBe(0);
 
     swipe(heading, 300, 100);
-    expect(screen.getByRole('tabpanel')).toHaveClass('slide-from-right');
+    expect(panelOffset()).toBeGreaterThan(0);
     await openTab(user, 'Progress');
-    expect(screen.getByRole('tabpanel')).toHaveClass('slide-from-left');
+    expect(panelOffset()).toBeLessThan(0);
     await openTab(user, 'Notes');
-    expect(screen.getByRole('tabpanel')).toHaveClass('slide-from-right');
+    expect(panelOffset()).toBeGreaterThan(0);
+  });
+
+  test('move the panel with the finger, and less and less past the last tab (decision 052)', async () => {
+    const { user } = await setup('curl');
+    const heading = await screen.findByRole('heading', { name: 'Barbell Curl' });
+
+    // The finger moves 10 px before the swipe locks sideways, then the panel follows it 1:1.
+    fireEvent.touchStart(heading, { touches: [{ clientX: 300, clientY: 300 }] });
+    fireEvent.touchMove(heading, { touches: [{ clientX: 220, clientY: 302 }] });
+    expect(panelOffset()).toBe(-70);
+    fireEvent.touchCancel(heading);
+
+    await openTab(user, 'Notes');
+    fireEvent.touchStart(heading, { touches: [{ clientX: 300, clientY: 300 }] });
+    fireEvent.touchMove(heading, { touches: [{ clientX: 100, clientY: 300 }] });
+    expect(panelOffset()).toBeLessThan(0);
+    expect(panelOffset()).toBeGreaterThan(-190);
+    fireEvent.touchEnd(heading, { changedTouches: [{ clientX: 100, clientY: 300 }] });
+    expect(screen.getByRole('tab', { name: 'Notes' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('catch a panel while it comes in, where it is, instead of letting it finish (decision 052)', async () => {
+    await setup('curl');
+    const heading = await screen.findByRole('heading', { name: 'Barbell Curl' });
+
+    swipe(heading, 300, 100);
+    await vi.waitFor(() => expect(panelOffset()).toBeLessThan(500));
+    fireEvent.touchStart(heading, { touches: [{ clientX: 200, clientY: 300 }] });
+    const caught = panelOffset();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(caught).toBeGreaterThan(0);
+    expect(panelOffset()).toBe(caught);
+    fireEvent.touchEnd(heading, { changedTouches: [{ clientX: 200, clientY: 300 }] });
+    await settled();
+  });
+
+  test('keep the tab after a short, slow drag', async () => {
+    await setup('curl');
+    const heading = await screen.findByRole('heading', { name: 'Barbell Curl' });
+
+    swipe(heading, 300, 240, { ms: 600 });
+
+    expect(screen.getByRole('tab', { name: 'Progress' })).toHaveAttribute('aria-selected', 'true');
   });
 
   test('leave a swipe that starts in a text field to the field', async () => {

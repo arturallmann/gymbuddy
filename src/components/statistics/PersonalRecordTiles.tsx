@@ -19,7 +19,7 @@ export default function PersonalRecordTiles({ records, loadType, units }: Props)
         {records.map((record) => (
           <li key={record.kind} className="flex flex-col rounded-lg border bg-surface p-3">
             <span className="text-xs text-muted">{PERSONAL_RECORD_LABELS[record.kind]}</span>
-            <span className="text-xl font-medium tabular-nums">{formatPersonalRecord(record.kind, record.value, loadType, units)}</span>
+            <span className="text-xl font-semibold tabular-nums">{formatPersonalRecord(record.kind, record.value, loadType, units)}</span>
             <span className="text-xs text-muted" title={formatWorkoutDate(record.startedAt)}>
               {dateOnly(record.startedAt)}
             </span>

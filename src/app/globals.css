@@ -118,36 +118,81 @@
     -webkit-user-select: none;
     user-select: none;
   }
+  /* Press feedback (decision 052): the moment a finger lands, the control sinks a little, and rises again
+     when it lifts. No waiting for the tap to finish, and no double-tap zoom delay. */
+  html {
+    touch-action: manipulation;
+  }
+  button,
+  a,
+  [role='button'] {
+    transition: transform 100ms ease-out;
+  }
   button:not(:disabled):active,
   a:active,
   [role='button']:active {
-    filter: brightness(0.85);
+    filter: brightness(0.92);
+    transform: scale(0.97);
+  }
+  /* A theme change eases instead of flashing. */
+  body {
+    transition: background-color 200ms ease-out, color 200ms ease-out;
   }
 }
 
-/* New content slides in from the side it comes from (decision 045): the next tab, month or week from the
-   right, the one before from the left. */
-@keyframes slide-from-right {
-  from {
-    transform: translateX(3rem);
-    opacity: 0;
+/* Translucent material (decision 052): a bar that floats over the page, with the content scrolling under it
+   blurred, instead of an opaque strip with a dividing line. */
+.material {
+  background-color: rgb(var(--color-page) / 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+/* A lighter, raised material for things that open over the page, such as a menu. */
+.material-raised {
+  background-color: rgb(var(--color-surface) / 0.82);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.14), 0 1px 3px rgb(0 0 0 / 0.08);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .material {
+    background-color: rgb(var(--color-page));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .material-raised {
+    background-color: rgb(var(--color-surface));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
-@keyframes slide-from-left {
-  from {
-    transform: translateX(-3rem);
-    opacity: 0;
+@media (prefers-contrast: more) {
+  .material,
+  .material-raised {
+    background-color: rgb(var(--color-surface));
+    border-color: rgb(var(--color-ink));
   }
 }
-.slide-from-right {
-  animation: slide-from-right 200ms ease-out;
+
+/* Something that opens from a button grows out of that button (decision 052): it scales up from the corner
+   where the button sits. Transitions, not keyframes, so a quick second tap reverses it from where it is. */
+.pop-from-trigger {
+  transform-origin: top right;
+  transition: opacity 150ms ease-out, transform 250ms cubic-bezier(0.32, 0.72, 0, 1);
 }
-.slide-from-left {
-  animation: slide-from-left 200ms ease-out;
+@starting-style {
+  .pop-from-trigger {
+    opacity: 0;
+    transform: scale(0.9);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .slide-from-right,
-  .slide-from-left {
-    animation: none;
+  .pop-from-trigger {
+    transition: opacity 150ms ease-out;
+  }
+  @starting-style {
+    .pop-from-trigger {
+      transform: none;
+    }
   }
 }

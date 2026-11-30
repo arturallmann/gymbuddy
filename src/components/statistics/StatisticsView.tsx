@@ -55,7 +55,7 @@ export default function StatisticsView() {
   const { userId } = settings;
   const units = getUnits(settings);
   const { bodyweights } = useBodyweights();
-  const { tab, changeTab, swipe, slide } = useTabs<Tab>(TABS, 'workouts');
+  const { tab, changeTab, swipe, panel } = useTabs<Tab>(TABS, 'workouts');
   const [span, setSpan] = useState<StatisticsSpan>('4w');
   const [muscleMetric, setMuscleMetric] = useState<'sets' | 'volume'>('sets');
   const [muscle, setMuscle] = useState<string | null>(null);
@@ -97,7 +97,7 @@ export default function StatisticsView() {
           {tiles.map((tile) => (
             <div key={tile.label} className="flex flex-col rounded-lg border bg-surface p-3">
               <dt className="text-sm text-muted">{tile.label}</dt>
-              <dd className="text-2xl font-medium tabular-nums">{tile.value}</dd>
+              <dd className="text-2xl font-semibold tabular-nums">{tile.value}</dd>
             </div>
           ))}
         </dl>
@@ -170,15 +170,15 @@ export default function StatisticsView() {
     <main {...swipe} className="mx-auto flex min-h-screen overflow-x-clip max-w-xl flex-col gap-4 p-6">
       <header className="flex items-center gap-4">
         <BackLink href="/" label="Back" />
-        <h1 className="text-2xl font-semibold">Statistics</h1>
+        <h1 className="text-2xl font-bold">Statistics</h1>
       </header>
       <Tabs label="Statistics" tabs={TABS} value={tab} onChange={changeTab} />
       {tab === 'bodyweight' ? (
-        <div key={tab} {...tabPanelProps('bodyweight')} className={slide}>
+        <div key={tab} {...tabPanelProps('bodyweight')} ref={panel}>
           <BodyweightSection />
         </div>
       ) : (
-        <div key={tab} {...tabPanelProps(tab)} className={`flex flex-col gap-4 ${slide}`}>
+        <div key={tab} {...tabPanelProps(tab)} ref={panel} className="flex flex-col gap-4">
           <OptionGroup label="Time span" hideLabel options={SPANS} value={span} onChange={setSpan} />
           {input &&
             (input.rows.length === 0 ? (

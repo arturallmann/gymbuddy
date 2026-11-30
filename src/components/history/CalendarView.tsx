@@ -6,7 +6,6 @@ import { useDatabase } from '@/db/DatabaseContext';
 import { listWorkoutHistory, type WorkoutHistoryItem } from '@/db/workouts';
 import { useBackHandler } from '@/hooks/useBackHandler';
 import { useSwipe } from '@/hooks/useSwipe';
-import { slideClass } from '@/lib/swipe';
 import ChevronIcon from '@/components/ui/icons/ChevronIcon';
 import { useSettings } from '@/hooks/useSettings';
 import {
@@ -46,12 +45,12 @@ export default function CalendarView() {
   const [view, setView] = useState<View>(() => (params.get('view') === 'month' ? 'month' : 'week'));
   const [date, setDate] = useState<Date>(() => parseDayKey(params.get('date')) ?? today);
   const [open, setOpen] = useState<Date | null>(() => parseDayKey(params.get('day')));
-  // Which way the shown month or week moved last, for the slide (decision 045).
-  const [moved, setMoved] = useState<-1 | 1 | null>(null);
   const [loaded, setLoaded] = useState<{ key: string; byDay: Map<string, WorkoutHistoryItem[]> } | null>(null);
 
   const dateKey = dayKey(date);
   const spanKey = `${view}:${dateKey}`;
+  // A sideways swipe moves the month or week with the finger and changes it (decision 052).
+  const { handlers: swipe, panel, enter } = useSwipe({ onSwipe: (direction) => move(direction), panelKey: spanKey });
   useEffect(() => {
     let current = true;
     listWorkoutHistory(db, userId, shownSpan(view, parseDayKey(dateKey)!, firstDay))
@@ -72,8 +71,8 @@ export default function CalendarView() {
   }, [db, userId, view, dateKey, firstDay]);
 
   const go = (nextView: View, nextDate: Date, nextOpen: Date | null) => {
-    if (nextView !== view) setMoved(null);
-    else if (!showsDay(view, date, nextDate, firstDay)) setMoved(nextDate > date ? 1 : -1);
+    // Another month or week comes in from its side (decision 052); a swipe has already placed it.
+    if (nextView === view && !showsDay(view, date, nextDate, firstDay)) enter(nextDate > date ? 1 : -1);
     setView(nextView);
     setDate(nextDate);
     setOpen(nextOpen);
@@ -82,8 +81,6 @@ export default function CalendarView() {
   const move = (direction: -1 | 1) => go(view, step(view, date, direction), null);
   const toggle = (day: Date) => go(view, date, isSameDay(day, open) ? null : day);
   useBackHandler(open ? () => go(view, date, null) : null);
-  // A sideways swipe changes the month or week.
-  const swipe = useSwipe(move);
 
   const byDay = loaded?.key === spanKey ? loaded.byDay : null;
   const workoutsOn = byDay ? (day: Date) => byDay.get(dayKey(day)) ?? [] : null;
@@ -93,7 +90,7 @@ export default function CalendarView() {
     <main className="mx-auto flex min-h-screen max-w-xl flex-col gap-4 overflow-x-clip p-6">
       <header className="flex items-center gap-4">
         <BackLink href="/" label="Back" />
-        <h1 className="min-w-0 flex-1 text-2xl font-semibold">Calendar</h1>
+        <h1 className="min-w-0 flex-1 text-2xl font-bold">Calendar</h1>
         {!showsDay(view, date, today, firstDay) && (
           <button
             type="button"
@@ -121,7 +118,7 @@ export default function CalendarView() {
           <ChevronIcon direction="right" />
         </button>
       </div>
-      <div key={spanKey} className={`flex flex-col gap-3 ${slideClass(moved)}`} {...swipe}>
+      <div key={spanKey} ref={panel} className="flex flex-col gap-3" {...swipe}>
         {view === 'month' ? (
           <CalendarMonth date={date} firstDay={firstDay} today={today} open={open} workoutsOn={workoutsOn} back={back} onToggle={toggle} />
         ) : (
